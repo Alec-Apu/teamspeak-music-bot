@@ -98,7 +98,7 @@ describe("TS3Client.followClient", () => {
     const ts = makeClient();
     Object.assign(ts, { clientId: 42 });
     const calls = withFakeClient(ts, (cmd) => {
-      if (cmd.startsWith("clientlist")) return [{
+      if (cmd === "clientinfo clid=5") return [{
         clid: "5", cid: "99", client_unique_identifier: uid,
         client_type: "0", client_database_id: "2", client_nickname: "Alice",
       }];
