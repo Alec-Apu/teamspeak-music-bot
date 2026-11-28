@@ -1327,6 +1327,9 @@
     </section>
       </div>
     </div>
+    <footer class="settings-footer">
+      <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">豫ICP备2026061004号-1</a>
+    </footer>
   </div>
 </template>
 
@@ -2750,6 +2753,17 @@ onUnmounted(() => {
   overflow-anchor: none;
   max-width: 1240px;
   margin: 0 auto;
+}
+
+.settings-footer {
+  padding: 20px 0;
+  text-align: center;
+  font-size: 12px;
+
+  a {
+    color: var(--text-secondary);
+    text-decoration: underline;
+  }
 }
 
 .settings-header { margin-bottom: 28px; }
