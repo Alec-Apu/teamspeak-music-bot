@@ -3,7 +3,7 @@
     <Navbar />
     <main class="main-content">
       <RouterView />
-      <footer v-if="route.path === '/'" class="registration-footer">
+      <footer v-if="route.path === '/' || route.name === 'login'" class="registration-footer">
         <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">豫ICP备2026061004号-1</a>
       </footer>
     </main>
