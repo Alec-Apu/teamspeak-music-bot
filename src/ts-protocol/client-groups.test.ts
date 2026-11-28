@@ -88,6 +88,31 @@ describe("TS3Client.getClientServerGroups — live query + parse smoke test", ()
   });
 });
 
+describe("TS3Client.followClient", () => {
+  it.each([
+    { uid: "alice", password: "0", denied: false, result: "joined", moves: 1 },
+    { uid: "other", password: "0", denied: false, result: "missing", moves: 0 },
+    { uid: "alice", password: "1", denied: false, result: "locked", moves: 0 },
+    { uid: "alice", password: "0", denied: true, result: "failed", moves: 1 },
+  ])("returns $result and attempts $moves moves", async ({ uid, password, denied, result, moves }) => {
+    const ts = makeClient();
+    Object.assign(ts, { clientId: 42 });
+    const calls = withFakeClient(ts, (cmd) => {
+      if (cmd.startsWith("clientlist")) return [{
+        clid: "5", cid: "99", client_unique_identifier: uid,
+        client_type: "0", client_database_id: "2", client_nickname: "Alice",
+      }];
+      if (cmd.startsWith("channelinfo")) return [{ channel_flag_password: password }];
+      if (denied) throw new Error("channel join denied");
+      return [];
+    });
+    expect(await ts.followClient("5", "alice")).toBe(result);
+    const attempted = calls.filter((cmd) => cmd.startsWith("clientmove"));
+    expect(attempted).toHaveLength(moves);
+    if (moves) expect(attempted[0]).toMatch(/clid=42.*cid=99/);
+  });
+});
+
 describe("TS3Client stable identity UID", () => {
   it("derives the same client UID after exporting and restoring an identity", () => {
     const first = makeClient();

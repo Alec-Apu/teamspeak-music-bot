@@ -5,6 +5,7 @@ import {
   asClientID,
   Codec,
   deleteFile,
+  getChannelInfo,
   getClientProperties,
   initFileUpload,
   listChannels,
@@ -425,6 +426,34 @@ export class TS3Client extends EventEmitter {
     }
 
     if (isCurrent()) this.emit("connected");
+  }
+
+  async followClient(id: string, uid: string): Promise<"joined" | "already" | "missing" | "locked" | "failed"> {
+    const client = this.client;
+    if (!client || this.disconnecting || !uid) return "missing";
+    const clientId = this.clientId;
+    const generation = this.connectionGeneration;
+    const current = () => this.client === client && this.clientId === clientId &&
+      this.connectionGeneration === generation && !this.disconnecting;
+    const findSender = (clients: ClientEntry[]) => clients.find(
+      (entry) => String(entry.id) === id && entry.uid === uid && entry.type === 0,
+    );
+
+    try {
+      const sender = findSender(await listClients(client));
+      if (!current() || !sender || sender.channelID === 0n) return "missing";
+      if (sender.channelID === client.channelID) return "already";
+      const channel = await getChannelInfo(client, sender.channelID);
+      if (!current()) return "missing";
+      if (channel.hasPassword) return "locked";
+      const latest = findSender(await listClients(client));
+      if (!current() || latest?.channelID !== sender.channelID) return "missing";
+      await moveClient(client, asClientID(clientId), sender.channelID);
+      return current() ? "joined" : "failed";
+    } catch (err) {
+      if (current()) this.logger.warn({ err }, "Failed to follow client");
+      return "failed";
+    }
   }
 
   async joinChannel(channelName: string, password?: string): Promise<void> {
