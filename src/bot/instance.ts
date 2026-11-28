@@ -213,6 +213,8 @@ export class BotInstance extends EventEmitter {
   private connected = false;
   /** Fences async work and timers from earlier TeamSpeak connections. */
   private lifecycleGeneration = 0;
+  private followInProgress = false;
+  private followAvailableAt = 0;
   private occupancyRequest = 0;
   private disconnectEmitted = false;
   private voteSkipUsers = new Set<string>();
@@ -2084,8 +2086,24 @@ export class BotInstance extends EventEmitter {
   }
 
   private async cmdFollow(msg?: TS3TextMessage): Promise<string> {
-    if (!msg) return "Follow can only be used in TeamSpeak";
-    return "Following you to your channel";
+    const command = `${this.config.commandPrefix}follow`;
+    if (msg?.targetMode !== 1) return `请在 TeamSpeak 私聊 Bot 发送 ${command}。`;
+    if (this.followInProgress || performance.now() < this.followAvailableAt) {
+      return "召唤太频繁，请稍等几秒再试。";
+    }
+    this.followInProgress = true;
+    try {
+      switch (await this.tsClient.followClient(msg.invokerId, msg.invokerUid)) {
+        case "joined": return "已加入你所在的频道。";
+        case "already": return "我已经在你的频道里了。";
+        case "missing": return "未能确认你的频道，请留在频道里重新发送指令。";
+        case "locked": return "无法召唤到有密码的频道。";
+        case "failed": return "无法加入你的频道，请检查频道权限或人数限制。";
+      }
+    } finally {
+      this.followAvailableAt = performance.now() + 5_000;
+      this.followInProgress = false;
+    }
   }
 
   // ─── Saved queues (chat side, #119) ──────────────────────────────────────
@@ -2216,6 +2234,7 @@ export class BotInstance extends EventEmitter {
       .join(" ");
     return [
       "TSMusicBot Commands:",
+      `${p}follow — 私聊 Bot，召唤到你当前所在的频道`,
       `${p}play <song>  — Search and play (default source: ${def})`,
       ...(flagHelp ? [`  Source flags: ${flagHelp}`] : []),
       `${p}search <name> — List top matches to pick a specific (same-name) song`,
