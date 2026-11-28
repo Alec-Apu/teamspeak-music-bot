@@ -430,28 +430,39 @@ export class TS3Client extends EventEmitter {
 
   async followClient(id: string, uid: string): Promise<"joined" | "already" | "missing" | "locked" | "failed"> {
     const client = this.client;
-    if (!client || this.disconnecting || !uid) return "missing";
+    if (!client || this.disconnecting || !uid || !/^\d{1,5}$/.test(id) || Number(id) < 1 || Number(id) > 65535) {
+      return "missing";
+    }
     const clientId = this.clientId;
     const generation = this.connectionGeneration;
     const current = () => this.client === client && this.clientId === clientId &&
       this.connectionGeneration === generation && !this.disconnecting;
-    const findSender = (clients: ClientEntry[]) => clients.find(
-      (entry) => String(entry.id) === id && entry.uid === uid && entry.type === 0,
-    );
+    const senderId = asClientID(Number(id));
+    const senderChannel = async () => {
+      const info = await getClientProperties(client, senderId);
+      if (info.client_unique_identifier !== uid || info.client_type === "1" || !/^\d+$/.test(info.cid ?? "")) {
+        return 0n;
+      }
+      return BigInt(info.cid!);
+    };
 
+    let step = "clientinfo";
     try {
-      const sender = findSender(await listClients(client));
-      if (!current() || !sender || sender.channelID === 0n) return "missing";
-      if (sender.channelID === client.channelID) return "already";
-      const channel = await getChannelInfo(client, sender.channelID);
+      const cid = await senderChannel();
+      if (!current() || cid === 0n) return "missing";
+      if (cid === client.channelID) return "already";
+      step = "channelinfo";
+      const channel = await getChannelInfo(client, asChannelID(cid));
       if (!current()) return "missing";
       if (channel.hasPassword) return "locked";
-      const latest = findSender(await listClients(client));
-      if (!current() || latest?.channelID !== sender.channelID) return "missing";
-      await moveClient(client, asClientID(clientId), sender.channelID);
+      step = "clientinfo";
+      const latest = await senderChannel();
+      if (!current() || latest !== cid) return "missing";
+      step = "clientmove";
+      await moveClient(client, asClientID(clientId), asChannelID(cid));
       return current() ? "joined" : "failed";
     } catch (err) {
-      if (current()) this.logger.warn({ err }, "Failed to follow client");
+      if (current()) this.logger.warn({ err, step }, "Failed to follow client");
       return "failed";
     }
   }
