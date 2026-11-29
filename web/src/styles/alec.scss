@@ -27,16 +27,22 @@
   font-family: Arial, 'PingFang SC', 'Microsoft YaHei', sans-serif;
 
   &[data-theme='light'] {
-    --alec-glass: rgb(255 255 255 / .86);
-    --bg-primary: rgb(255 255 255 / .84);
-    --bg-secondary: rgb(251 249 253 / .98);
-    --bg-card: rgb(255 255 255 / .69);
-    --bg-navbar: rgb(255 255 255 / .90);
-    --text-primary: #22202b;
-    --text-secondary: #43404d;
-    --text-tertiary: #5c5667;
-    --border-color: rgb(40 34 57 / .20);
-    --hover-bg: rgb(71 57 101 / .12);
+    --alec-glass: rgb(247 251 255 / .43);
+    --alec-glass-heading: rgb(249 252 255 / .60);
+    --alec-glass-edge: rgb(255 255 255 / .58);
+    --alec-glass-filter: blur(22px) saturate(150%) brightness(1.13);
+    --alec-glass-sheen: linear-gradient(155deg, rgb(255 255 255 / .30), transparent 39%, rgb(255 255 255 / .09));
+    --alec-shadow: inset 0 1px 1px rgb(255 255 255 / .72),
+      inset 0 -1px 2px rgb(250 253 255 / .30), 0 10px 30px rgb(15 25 45 / .17);
+    --bg-primary: rgb(242 248 255 / .71);
+    --bg-secondary: rgb(244 248 254 / .95);
+    --bg-card: rgb(246 250 255 / .57);
+    --bg-navbar: rgb(247 251 255 / .50);
+    --text-primary: #142032;
+    --text-secondary: #253448;
+    --text-tertiary: #394a60;
+    --border-color: rgb(45 65 92 / .23);
+    --hover-bg: rgb(33 63 104 / .13);
   }
 
   .alec-wallpaper {
@@ -102,6 +108,43 @@
   :is(a, button, input, select):focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
   .search-input-wrap > .search-input:focus-visible { outline: none; }
   .search-input-wrap:has(> .search-input:focus-visible) { border-color: var(--text-secondary); }
+
+  &[data-theme='light'] {
+    .alec-wallpaper {
+      background: linear-gradient(rgb(19 24 40 / .34), rgb(19 24 40 / .45)),
+        var(--alec-wallpaper) center / cover no-repeat;
+    }
+
+    :is(.navbar, .player-bar, .m-player, .m-tabbar, .settings-sidebar, .settings-section,
+        .auth-card, .guest-btn, .now-playing, .search-input-wrap, .local-upload,
+        .daily-card, .playlist-card, .result-section .card, .registration-footer a) {
+      background: var(--alec-glass-sheen), var(--alec-glass-heading);
+      border: 1px solid var(--alec-glass-edge);
+      box-shadow: var(--alec-shadow);
+      -webkit-backdrop-filter: var(--alec-glass-filter);
+      backdrop-filter: var(--alec-glass-filter);
+    }
+
+    :is(.navbar, .player-bar, .m-player, .m-tabbar) {
+      background: var(--alec-glass-sheen), var(--bg-navbar);
+    }
+
+    :is(.daily-card, .playlist-card, .result-section .card) {
+      background: var(--alec-glass-sheen), var(--alec-glass);
+      -webkit-backdrop-filter: blur(12px) saturate(135%);
+      backdrop-filter: blur(12px) saturate(135%);
+    }
+
+    :is(.settings-header, .category-header, .back-btn, .section > .section-title) {
+      color: #fff;
+      text-shadow: 0 1px 3px rgb(12 19 35 / .86), 0 2px 12px rgb(12 19 35 / .65);
+    }
+
+    :is(.settings-intro, .settings-eyebrow, .category-header p) { color: #f6f8fd; }
+    .category-header { border-color: rgb(255 255 255 / .38); }
+    .category-icon { background: rgb(247 251 255 / .75); text-shadow: none; }
+    .search-input-wrap:has(> .search-input:focus-visible) { border-color: #315bad; }
+  }
 
   @media (max-width: 768px) {
     .alec-logo { display: flex !important; flex: none; font-size: 18px; gap: 6px; }
