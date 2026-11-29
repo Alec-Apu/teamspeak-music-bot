@@ -1,13 +1,5 @@
 <template>
   <div class="home">
-    <div class="alec-discover">
-      <div class="alec-discover-brand">
-        <img src="/alec-theme/logo.png" alt="" width="94" height="94" />
-        <h1>Alec Music</h1>
-      </div>
-      <time class="alec-clock" :datetime="clockTime">{{ clockTime }}</time>
-    </div>
-
     <!-- Now Playing -->
     <section v-if="store.currentSong" class="section">
       <h2 class="section-title">正在播放</h2>
@@ -247,7 +239,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
+import { ref, computed, watch, onMounted } from 'vue';
 import { RouterLink } from 'vue-router';
 import { Icon } from '@iconify/vue';
 import { usePlayerStore, type Source } from '../stores/player.js';
@@ -256,10 +248,6 @@ import CoverArt from '../components/CoverArt.vue';
 import SourceTabs from '../components/SourceTabs.vue';
 
 const store = usePlayerStore();
-const clockNow = ref(new Date());
-const timeFormat = new Intl.DateTimeFormat('zh-CN', { timeStyle: 'medium', hourCycle: 'h23' });
-const clockTime = computed(() => timeFormat.format(clockNow.value));
-let clockTimer: ReturnType<typeof setInterval> | undefined;
 
 const USER_PLAYLIST_LIMIT = 20;
 const userPlaylistsExpanded = ref(false);
@@ -330,9 +318,7 @@ async function playFm(platform: Source) {
 
 onMounted(() => {
   store.fetchHomeData();
-  clockTimer = setInterval(() => { clockNow.value = new Date(); }, 1000);
 });
-onUnmounted(() => clearInterval(clockTimer));
 </script>
 
 <style lang="scss" scoped>
