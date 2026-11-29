@@ -5,11 +5,17 @@
         <img src="/alec-theme/logo.png" alt="" width="94" height="94" />
         <h1>Alec Music</h1>
       </div>
-      <nav class="alec-shortcuts" aria-label="点歌网站">
-        <RouterLink to="/search" class="alec-shortcut"><Icon icon="mdi:magnify" />搜索点歌</RouterLink>
-        <RouterLink to="/library" class="alec-shortcut"><Icon icon="mdi:music-box-multiple" />音乐库</RouterLink>
-        <RouterLink to="/history" class="alec-shortcut"><Icon icon="mdi:history" />播放历史</RouterLink>
-      </nav>
+      <div class="alec-discover-tools">
+        <div class="alec-clock">
+          <span>{{ clockDate }}</span>
+          <time :datetime="clockTime">{{ clockTime }}</time>
+        </div>
+        <form class="alec-quick-search" role="search" aria-label="点歌搜索" @submit.prevent="searchFromHome">
+          <Icon class="quick-search-icon" icon="mdi:magnify" aria-hidden="true" />
+          <input v-model="quickQuery" type="search" aria-label="搜索歌曲或歌手" placeholder="搜索歌曲或歌手" enterkeyhint="search" />
+          <button type="submit" :disabled="!quickQuery.trim()">搜索</button>
+        </form>
+      </div>
     </div>
 
     <!-- Now Playing -->
@@ -251,8 +257,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch, onMounted } from 'vue';
-import { RouterLink } from 'vue-router';
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
+import { RouterLink, useRouter } from 'vue-router';
 import { Icon } from '@iconify/vue';
 import { usePlayerStore, type Source } from '../stores/player.js';
 import { loadTabSource, saveTabSource } from '../stores/sourceTabs.js';
@@ -260,6 +266,20 @@ import CoverArt from '../components/CoverArt.vue';
 import SourceTabs from '../components/SourceTabs.vue';
 
 const store = usePlayerStore();
+const router = useRouter();
+const quickQuery = ref('');
+const clockNow = ref(new Date());
+const dateFormat = new Intl.DateTimeFormat('zh-CN', { dateStyle: 'full' });
+const timeFormat = new Intl.DateTimeFormat('zh-CN', { timeStyle: 'medium', hourCycle: 'h23' });
+const clockDate = computed(() => dateFormat.format(clockNow.value));
+const clockTime = computed(() => timeFormat.format(clockNow.value));
+let clockTimer: ReturnType<typeof setInterval> | undefined;
+
+function searchFromHome() {
+  const q = quickQuery.value.trim();
+  if (q) void router.push({ path: '/search', query: { q } });
+}
+
 const USER_PLAYLIST_LIMIT = 20;
 const userPlaylistsExpanded = ref(false);
 
@@ -329,7 +349,9 @@ async function playFm(platform: Source) {
 
 onMounted(() => {
   store.fetchHomeData();
+  clockTimer = setInterval(() => { clockNow.value = new Date(); }, 1000);
 });
+onUnmounted(() => clearInterval(clockTimer));
 </script>
 
 <style lang="scss" scoped>

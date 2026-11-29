@@ -1,6 +1,6 @@
 <template>
   <div class="app alec-app" :data-theme="theme" :style="accentStyle">
-    <div class="alec-wallpaper" aria-hidden="true" />
+    <div class="alec-wallpaper" :style="{ '--alec-wallpaper': `url('${wallpaper}')` }" aria-hidden="true" />
     <Navbar />
     <main class="main-content">
       <RouterView />
@@ -97,6 +97,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import { wallpaper } from './styles/wallpaper.js';
 import { Icon } from '@iconify/vue';
 import { usePlayerStore } from './stores/player.js';
 import { useDecoupledSlider } from './composables/useDecoupledSlider.js';
