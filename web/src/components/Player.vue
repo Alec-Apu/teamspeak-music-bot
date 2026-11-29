@@ -43,7 +43,7 @@
           <button v-if="canControl" class="control-btn" @click="store.prev()">
             <Icon icon="mdi:skip-previous" />
           </button>
-          <button v-if="canTransport" class="play-btn" @click="togglePlay">
+          <button v-if="canTransport" class="play-btn" :aria-label="store.isPlaying ? '暂停' : '播放'" @click="togglePlay">
             <Icon :icon="store.isPlaying ? 'mdi:pause' : 'mdi:play'" />
           </button>
           <button v-if="canSkip" class="control-btn" @click="store.next()">
@@ -74,7 +74,7 @@
             class="volume-slider"
           />
         </template>
-        <button class="control-btn" :class="{ active: showQueue }" @click="showQueue = !showQueue">
+        <button class="control-btn" aria-label="播放队列" title="播放队列" :class="{ active: showQueue }" @click="showQueue = !showQueue">
           <Icon icon="mdi:playlist-music" />
         </button>
         <button class="control-btn lyrics-btn" :class="{ active: route.path === '/lyrics' }" @click="toggleLyrics">

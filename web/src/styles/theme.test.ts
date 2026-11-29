@@ -3,13 +3,13 @@ import { observeSystemTheme, readThemePreference, resolveTheme } from './theme.j
 
 afterEach(() => vi.unstubAllGlobals());
 describe('theme preferences', () => {
-  it('defaults to system and preserves existing explicit choices', () => {
-    for (const [saved, expected] of [[null, 'system'], ['invalid', 'system'], ['system', 'system'], ['dark', 'dark'], ['light', 'light']]) {
+  it('defaults to the homepage theme and preserves existing explicit choices', () => {
+    for (const [saved, expected] of [[null, 'dark'], ['invalid', 'dark'], ['system', 'system'], ['dark', 'dark'], ['light', 'light']]) {
       vi.stubGlobal('localStorage', { getItem: () => saved });
       expect(readThemePreference()).toBe(expected);
     }
     vi.stubGlobal('localStorage', { getItem: () => { throw new Error('blocked'); } });
-    expect(readThemePreference()).toBe('system');
+    expect(readThemePreference()).toBe('dark');
   });
   it('follows the browser preference while keeping manual overrides', () => {
     expect(resolveTheme('system', true)).toBe('dark');

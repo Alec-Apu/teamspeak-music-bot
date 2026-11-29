@@ -1,6 +1,6 @@
 <template>
   <nav class="navbar frosted-glass">
-    <RouterLink to="/" class="logo">TSMusicBot</RouterLink>
+    <RouterLink to="/" class="logo alec-logo"><img src="/alec-theme/logo.png" alt="" width="32" height="32" />Alec Music</RouterLink>
 
     <div class="nav-links">
       <RouterLink to="/" class="nav-link" active-class="active">发现</RouterLink>

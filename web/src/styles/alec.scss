@@ -1,0 +1,154 @@
+@font-face {
+  font-family: 'Alec Pacifico';
+  src: url('/alec-theme/Pacifico-Regular.ttf') format('truetype');
+  font-display: swap;
+}
+
+.alec-app.app {
+  --alec-glass: rgba(14, 14, 22, .19);
+  --alec-inset: inset 0 1px 0 rgb(255 255 255 / .20);
+  --bg-primary: rgb(18 18 28 / .64);
+  --bg-secondary: rgb(30 28 40 / .91);
+  --bg-card: rgb(255 255 255 / .08);
+  --bg-navbar: rgb(18 17 26 / .32);
+  --text-primary: #efefef;
+  --text-secondary: #dfdce4;
+  --text-tertiary: #bab4c4;
+  --border-color: rgb(255 255 255 / .19);
+  --hover-bg: rgb(255 255 255 / .18);
+  --radius-xl: 22px;
+  --radius-lg: 19px;
+  --radius-md: 12px;
+  --alec-shadow: 0 8px 32px rgb(0 0 0 / .13), var(--alec-inset);
+  position: relative;
+  isolation: isolate;
+  background: #201f2b;
+  color: var(--text-primary);
+  font-family: Arial, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+
+  &[data-theme='light'] {
+    --alec-glass: rgb(255 255 255 / .86);
+    --bg-primary: rgb(255 255 255 / .84);
+    --bg-secondary: rgb(251 249 253 / .98);
+    --bg-card: rgb(255 255 255 / .69);
+    --bg-navbar: rgb(255 255 255 / .90);
+    --text-primary: #22202b;
+    --text-secondary: #43404d;
+    --text-tertiary: #5c5667;
+    --border-color: rgb(40 34 57 / .20);
+    --hover-bg: rgb(71 57 101 / .12);
+  }
+
+  .alec-wallpaper {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(rgb(14 13 22 / .25), rgb(14 13 22 / .49)),
+      url('/alec-theme/alec-background1.jpg') center / cover no-repeat;
+  }
+
+  :is(.alec-shortcut, .auth-card, .guest-btn, .player-bar, .m-player, .m-tabbar,
+      .now-playing, .search-input-wrap, .local-upload, .daily-card, .playlist-card,
+      .result-section .card, .registration-footer a) {
+    background: var(--alec-glass);
+    border: 1px solid var(--border-color);
+    border-radius: 22px;
+    box-shadow: var(--alec-shadow);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+  }
+
+  .navbar {
+    left: 3vw;
+    right: 3vw;
+    top: 12px;
+    padding-inline: max(16px, 4vw);
+    border: 1px solid var(--border-color);
+    border-radius: 23px;
+    box-shadow: var(--alec-shadow);
+    backdrop-filter: blur(8px);
+  }
+
+  .alec-logo, .alec-discover h1, .alec-login-brand h1 {
+    font-family: 'Alec Pacifico', Georgia, cursive;
+    font-weight: 400;
+    color: var(--text-primary);
+    text-shadow: 0 2px 10px rgb(0 0 0 / .16);
+  }
+
+  .alec-logo, .alec-discover-brand, .alec-login-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    img { object-fit: contain; flex: none; }
+  }
+
+  .alec-logo { white-space: nowrap; font-size: 22px; }
+  .alec-discover {
+    display: grid;
+    grid-template-columns: minmax(0, .95fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 24px;
+    min-height: 218px;
+    margin-block: 12px 30px;
+  }
+  .alec-discover h1 { font-size: 58px; line-height: 1.22; }
+  .alec-shortcuts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .alec-shortcut {
+    min-height: 100px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    text-align: center;
+    padding: 10px;
+    font-weight: 600;
+    transition: background .2s ease, transform .2s ease;
+    svg { flex: none; font-size: 25px; }
+    &:hover { background: var(--hover-bg); transform: translateY(-2px); }
+  }
+
+  .auth-page { min-height: max(430px, calc(100svh - 240px)); background: transparent; }
+  .auth-card, .guest-btn { width: min(100%, 360px); }
+  .auth-card { background: var(--bg-navbar); }
+  .alec-login-brand { margin-bottom: 8px; }
+  .alec-login-brand h1 { margin: 0; font-size: 31px; }
+  .auth-card button { background: var(--hover-bg); border: 1px solid var(--border-color); color: var(--text-primary); }
+  .guest-btn { min-height: 44px; margin-top: 12px; }
+
+  .player-bar { margin: 0 3vw 12px; background: var(--bg-navbar); }
+  .player-bar .progress-bar-container { inset-inline: 18px; }
+  .player-bar .play-btn { background: var(--hover-bg); color: var(--text-primary); }
+  .registration-footer a { display: inline-block; padding: 5px 14px; text-decoration: none; }
+  :is(a, button, input, select):focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+
+  @media (max-width: 1050px) {
+    .alec-discover h1 { font-size: 44px; }
+    .alec-shortcut { flex-direction: column; }
+  }
+
+  @media (max-width: 768px) {
+    .alec-logo { display: flex !important; flex: none; font-size: 18px; gap: 6px; }
+    .alec-logo img { width: 26px; height: 26px; }
+    .navbar { gap: 8px; padding-inline: 10px; }
+    .navbar .nav-right { width: auto !important; min-width: 0; margin-left: auto !important; }
+    .navbar .nav-user { flex: none; margin-left: 0; }
+    .navbar :is(.nav-user-name, .nav-user-role, .settings-btn) { display: none; }
+    .navbar .bot-selector-btn { gap: 4px; padding-inline: 6px !important; }
+    .navbar .bot-selector-name { max-width: 72px !important; }
+    .alec-discover { grid-template-columns: minmax(0, 1fr); min-height: 0; gap: 20px; margin: 15px 0 22px; }
+    .alec-discover-brand { justify-content: center; }
+    .alec-discover-brand img { width: 66px; height: 66px; }
+    .alec-discover h1 { font-size: 37px; }
+    .alec-shortcuts { gap: 8px; }
+    .alec-shortcut { min-height: 76px; padding: 6px; font-size: 13px; }
+    .m-player, .m-tabbar { background: var(--bg-navbar); border-radius: 19px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .alec-shortcut { transition: none; }
+    .alec-shortcut:hover { transform: none; }
+  }
+}

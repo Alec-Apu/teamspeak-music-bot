@@ -1,9 +1,15 @@
 <template>
   <div class="home">
-    <!-- Search Bar -->
-    <div class="search-bar" @click="$router.push('/search')">
-      <Icon icon="mdi:magnify" class="search-icon" />
-      <span class="search-placeholder">搜索歌曲、歌单、专辑...</span>
+    <div class="alec-discover">
+      <div class="alec-discover-brand">
+        <img src="/alec-theme/logo.png" alt="" width="94" height="94" />
+        <h1>Alec Music</h1>
+      </div>
+      <nav class="alec-shortcuts" aria-label="点歌网站">
+        <RouterLink to="/search" class="alec-shortcut"><Icon icon="mdi:magnify" />搜索点歌</RouterLink>
+        <RouterLink to="/library" class="alec-shortcut"><Icon icon="mdi:music-box-multiple" />音乐库</RouterLink>
+        <RouterLink to="/history" class="alec-shortcut"><Icon icon="mdi:history" />播放历史</RouterLink>
+      </nav>
     </div>
 
     <!-- Now Playing -->

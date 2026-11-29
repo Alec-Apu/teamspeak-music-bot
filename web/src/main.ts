@@ -5,6 +5,8 @@ import router from './router/index.js';
 import { installApiClient } from './api/http.js';
 import './styles/global.scss';
 import './styles/mobile.scss';
+import './styles/alec.scss';
+import './styles/alecIcons.js';
 import { applyDocumentTheme, readThemePreference, resolveTheme } from './styles/theme.js';
 
 applyDocumentTheme(resolveTheme(readThemePreference()));

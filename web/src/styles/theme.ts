@@ -4,9 +4,9 @@ export type ThemePreference = Theme | 'system';
 export function readThemePreference(): ThemePreference {
   try {
     const saved = localStorage.getItem('theme');
-    return saved === 'dark' || saved === 'light' ? saved : 'system';
+    return saved === 'dark' || saved === 'light' || saved === 'system' ? saved : 'dark';
   } catch {
-    return 'system';
+    return 'dark';
   }
 }
 

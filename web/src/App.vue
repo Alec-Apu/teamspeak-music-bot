@@ -1,5 +1,6 @@
 <template>
-  <div class="app" :data-theme="theme" :style="accentStyle">
+  <div class="app alec-app" :data-theme="theme" :style="accentStyle">
+    <div class="alec-wallpaper" aria-hidden="true" />
     <Navbar />
     <main class="main-content">
       <RouterView />

@@ -1,7 +1,10 @@
 <template>
   <div class="auth-page">
     <form class="auth-card" @submit.prevent="submit">
-      <h1>登录 TSMusicBot</h1>
+      <div class="alec-login-brand">
+        <img src="/alec-theme/logo.png" alt="" width="58" height="58" />
+        <h1>Alec Music</h1>
+      </div>
       <label>
         <span>用户名</span>
         <input v-model="username" type="text" autocomplete="username" autofocus required />
