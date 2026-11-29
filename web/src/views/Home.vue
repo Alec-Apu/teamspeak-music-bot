@@ -512,71 +512,55 @@ onMounted(() => {
   }
 }
 
-// 每日推荐
-.daily-grid {
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 20px;
-
-  @media (max-width: 1200px) { grid-template-columns: repeat(4, 1fr); }
-  @media (max-width: 900px) { grid-template-columns: repeat(3, 1fr); }
-  @media (max-width: 768px) { grid-template-columns: repeat(3, 1fr); gap: 14px; }
-}
-
-.daily-card {
-  cursor: pointer;
-  min-width: 0;
-}
-
-.daily-name {
-  margin-top: 8px;
-  font-size: 13px;
-  font-weight: 500;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.daily-artist {
-  font-size: 12px;
-  color: var(--text-secondary);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-// Playlists grid (shared for 推荐歌单 and 我的歌单)
+// Keep cover cards aligned across the discovery sections.
+.daily-grid,
 .playlist-grid {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 24px;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 18px;
 
-  @media (max-width: 1200px) { grid-template-columns: repeat(4, 1fr); }
-  @media (max-width: 900px) { grid-template-columns: repeat(3, 1fr); }
-  @media (max-width: 768px) { grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  @media (max-width: 1200px) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  @media (max-width: 900px) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
+.daily-card,
 .playlist-card {
   cursor: pointer;
+  min-width: 0;
+  padding: 12px;
   display: block;
-  text-decoration: none;
   color: inherit;
+  text-decoration: none;
+
+  > .cover-art {
+    width: 100% !important;
+    height: auto !important;
+    aspect-ratio: 1;
+  }
+
+  @media (max-width: 600px) { padding: 9px; }
 }
 
+.daily-name,
 .playlist-name {
   margin-top: 8px;
   font-size: 13px;
-  font-weight: 500;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
+  font-weight: 600;
+  line-height: 1.45;
+  white-space: nowrap;
   overflow: hidden;
+  text-overflow: ellipsis;
 }
 
+.daily-artist,
 .playlist-count {
+  margin-top: 3px;
   font-size: 12px;
-  color: var(--text-tertiary);
-  margin-top: 2px;
+  color: var(--text-secondary);
+  line-height: 1.4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 // Jellyfin 流派
