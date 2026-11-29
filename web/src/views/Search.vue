@@ -5,7 +5,7 @@
       返回
     </button>
     <div class="search-header">
-      <div class="search-input-wrap">
+      <div class="search-input-wrap" :class="{ 'history-expanded': historyOpen && historyEntries.length }">
         <Icon icon="mdi:magnify" class="search-icon" />
         <input
           ref="searchInput"
@@ -772,6 +772,9 @@ onMounted(async () => {
   background: var(--bg-card);
   border-radius: var(--radius-md);
   margin-bottom: 16px;
+
+  // The frosted search bar and upload card form separate stacking contexts.
+  &.history-expanded { z-index: 3; }
 }
 
 .search-clear {
