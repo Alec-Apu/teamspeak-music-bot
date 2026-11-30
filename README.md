@@ -55,8 +55,15 @@
 
 ## 截图
 
-> <img width="2568" height="1408" alt="musicbot1" src="https://github.com/user-attachments/assets/47ba4f62-fae3-4c17-a7f7-b53f00885672" />
-> <img width="2568" height="1408" alt="musicbot2" src="https://github.com/user-attachments/assets/42f4bef7-d41b-49e3-8c13-b4ce6c822dba" />
+**在线演示：[Alec Music 点歌站（music.alecapu.com）](https://music.alecapu.com/)**。打开后点击「以游客身份进入」即可浏览；歌词页会显示机器人当前播放曲目的歌词。
+
+**[发现页](https://music.alecapu.com/)**
+
+[![Alec Music 发现页：私人 FM 和推荐歌单](docs/screenshots/alec-music-discover.jpg)](https://music.alecapu.com/)
+
+**[歌词页](https://music.alecapu.com/lyrics)**
+
+[![Alec Music 歌词页：歌曲封面、滚动歌词和播放进度](docs/screenshots/alec-music-lyrics.jpg)](https://music.alecapu.com/lyrics)
 
 ## 快速开始
 
