@@ -497,6 +497,10 @@
     right: 0 !important;
   }
 
+  .alec-app:has(> .m-player) > .mobile-queue {
+    bottom: calc(var(--mobile-tabbar-height) + var(--mobile-mini-player-height) + env(safe-area-inset-bottom)) !important;
+  }
+
   .queue-header,
   .queue-item,
   .queue-song-info,

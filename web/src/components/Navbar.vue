@@ -522,6 +522,9 @@ onUnmounted(() => {
   top: calc(100% + 6px);
   right: 0;
   min-width: 320px;
+  max-height: calc(100dvh - var(--navbar-height) - 32px);
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
   background: var(--bg-secondary);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
@@ -530,6 +533,7 @@ onUnmounted(() => {
   z-index: 200;
 
   @media (max-width: 768px) {
+    max-height: calc(100dvh - var(--navbar-height) - var(--mobile-tabbar-height) - env(safe-area-inset-bottom) - 28px);
     position: fixed;
     top: 52px;
     left: 8px;

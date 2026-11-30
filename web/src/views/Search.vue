@@ -795,11 +795,18 @@ onMounted(async () => {
   left: 0;
   right: 0;
   z-index: 20;
+  max-height: min(360px, 40dvh);
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
   padding: 8px;
   background: var(--bg-secondary);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+
+  @media (max-width: 768px) and (max-height: 500px) {
+    max-height: clamp(64px, calc(100dvh - var(--mobile-tabbar-height) - var(--mobile-mini-player-height) - env(safe-area-inset-bottom) - 144px), 40dvh);
+  }
 }
 
 .history-dropdown-head {
