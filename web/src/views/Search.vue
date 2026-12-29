@@ -11,10 +11,10 @@
           ref="searchInput"
           v-model="query"
           class="search-input"
-          placeholder="搜索歌曲、歌手、专辑..."
+          placeholder="搜歌曲、歌手、专辑或粘贴歌单链接 / 编号"
           @focus="historyOpen = true"
           @blur="historyOpen = false"
-          @keyup.enter="doSearch"
+          @keyup.enter="submitQuery"
           autofocus
         />
         <button v-if="query" class="search-clear" @click="query = ''">
@@ -22,7 +22,7 @@
         </button>
         <!-- Recent searches for this browser. mousedown.prevent keeps the input
              focused so blur doesn't close the list before the click lands. -->
-        <div v-if="historyOpen && historyEntries.length" class="history-dropdown">
+        <div v-if="historyOpen && !isReference && historyEntries.length" class="history-dropdown">
           <div class="history-dropdown-head">
             <span>搜索历史</span>
             <button class="history-clear-btn" @mousedown.prevent @click="clearAllHistory">清空</button>
@@ -41,6 +41,18 @@
             </button>
           </div>
         </div>
+      </div>
+
+      <div v-if="isReference" class="playlist-actions" aria-live="polite">
+        <span v-if="resolving">正在识别歌单…</span>
+        <template v-else-if="isNumber">
+          <span>用编号打开歌单</span>
+          <button v-for="p in playlistSources" :key="p.id" :class="{ preferred: p.id === preferredSource }"
+            @click="openPlaylist(p.id)">{{ p.label }}{{ p.id === preferredSource ? ' ↵' : '' }}</button>
+        </template>
+        <button v-else @click="openPlaylist()" class="preferred">打开分享歌单</button>
+        <button v-if="!resolving" @click="doSearch">按关键词搜索</button>
+        <span v-if="referenceError" class="reference-error">{{ referenceError }}</span>
       </div>
 
       <div
@@ -252,7 +264,7 @@
           </button>
         </div>
       </template>
-      <div v-else class="search-intro-text">搜索歌曲、歌手或专辑，歌手支持专属页面</div>
+      <div v-else class="search-intro-text">输入歌单编号选择平台，或直接粘贴歌单分享链接</div>
     </div>
 
     <div v-else class="empty">未找到相关结果</div>
@@ -260,7 +272,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch, onMounted } from 'vue';
+import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { Icon } from '@iconify/vue';
 import axios from 'axios';
@@ -468,7 +480,49 @@ async function toggleFavPlaylist(pl: { id: string; platform: string; name: strin
   }
 }
 
+const isNumber = computed(() => /^[1-9]\d{0,19}$/.test(query.value.trim()));
+const isReference = computed(() => isNumber.value || /https?:\/\/|^collection_\d/i.test(query.value.trim()));
+const playlistSources = computed(() => [
+  { id: 'qq', label: 'QQ 音乐' }, { id: 'netease', label: '网易云' }, { id: 'kugou', label: '酷狗' },
+].filter(p => sourceEnabled(p.id)));
+const preferredSource = computed(() => {
+  const selected = selectedSource.value;
+  try {
+    if (localStorage.getItem(SOURCE_STORAGE_KEY) && playlistSources.value.some(p => p.id === selected)) return selected;
+  } catch { /* default to the first enabled playlist provider */ }
+  return playlistSources.value[0]?.id;
+});
+const referenceError = ref('');
+const resolving = ref(false);
+let requestId = 0;
+onBeforeUnmount(() => { requestId++; });
+watch(query, () => { requestId++; resolving.value = false; referenceError.value = ''; });
+
+function submitQuery(event: KeyboardEvent) {
+  if (event.isComposing || resolving.value) return;
+  if (isReference.value) return openPlaylist();
+  return doSearch();
+}
+
+async function openPlaylist(platform = preferredSource.value) {
+  const id = ++requestId;
+  historyOpen.value = false;
+  resolving.value = true;
+  referenceError.value = '';
+  try {
+    const { data } = await axios.post('/api/music/playlist-reference', { input: query.value.trim(), platform }, { timeout: 21000 });
+    if (id !== requestId) return;
+    await router.push({ path: '/playlist/' + encodeURIComponent(data.id), query: { platform: data.platform } });
+  } catch (error) {
+    if (id === requestId) referenceError.value = axios.isAxiosError(error) && error.response?.data?.error || '无法打开歌单，请检查链接或编号后重试';
+  } finally {
+    if (id === requestId) resolving.value = false;
+  }
+}
+
 async function doSearch() {
+  historyOpen.value = false;
+  referenceError.value = '';
   if (!query.value.trim()) return;
   recordHistory();
   loading.value = true;
@@ -682,6 +736,17 @@ onMounted(async () => {
 
 .search-header {
   margin-bottom: 24px;
+}
+
+.playlist-actions {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  margin: 0 0 16px; font-size: 13px; color: var(--text-secondary);
+  button {
+    padding: 9px 14px; border-radius: 22px; color: var(--text-primary);
+    background: var(--bg-card); border: 1px solid var(--border-color);
+    &:hover, &.preferred { border-color: currentColor; }
+  }
+  .reference-error { width: 100%; color: var(--text-primary); }
 }
 
 .local-upload {

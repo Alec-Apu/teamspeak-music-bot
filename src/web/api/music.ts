@@ -9,6 +9,7 @@ import { requirePermission } from "../middleware/requirePermission.js";
 import { requireNotGuest } from "../middleware/requireNotGuest.js";
 import { authorize } from "../middleware/authorize.js";
 import { resolveProviderForRequest } from "./provider-scope.js";
+import { playlistReference } from "./playlist-reference.js";
 
 /**
  * Body cap for a local upload. express.raw buffers the whole body in memory,
@@ -287,6 +288,18 @@ export function createMusicRouter(
       res.json(song);
     } catch (err) {
       res.status(500).json({ error: musicRequestError(err).message });
+    }
+  });
+
+  router.post("/playlist-reference", async (req, res) => {
+    try {
+      const { input, platform } = req.body ?? {};
+      const ref = typeof input === 'string' && await playlistReference(input, platform);
+      if (!ref) return res.status(400).json({ error: '未识别到歌单，请检查平台、编号或使用完整歌单链接' });
+      if (!resolveProvider(ref.platform, res, req)) return;
+      res.json(ref);
+    } catch {
+      res.status(502).json({ error: '歌单链接解析失败，请改用完整链接或编号' });
     }
   });
 
